@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Document Generator Dashboard</title>
+    <style>
+        :root {
+            /* Color Palette */
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary: #64748b;
+            --secondary-hover: #475569;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --success: #22c55e;
+            --background: #f3f4f6;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --code-bg: #1e293b;
+            --code-text: #e2e8f0;
+
+            /* Spacing & Radius */
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Layout */
+        .dashboard {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr 1.5fr; /* Left panel smaller, right panel larger */
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        h2, h3 {
+            margin-bottom: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        h2 { font-size: 1.25rem; }
+        h3 { font-size: 1.1rem; }
+
+        /* Forms & Inputs */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+
+        input[type="text"],
+        input[type="file"] {
+            width: 100%;
+            padding: 0.625rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+            background: #fff;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        input[readonly] {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            cursor: default;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.625rem 1.25rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+
+        .btn-secondary {
+            background-color: white;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+        .btn-secondary:hover { background-color: #f8fafc; border-color: var(--secondary); }
+
+        .btn-danger {
+            background-color: white;
+            border: 1px solid #fecaca;
+            color: var(--danger);
+        }
+        .btn-danger:hover { background-color: #fef2f2; border-color: var(--danger); }
+
+        .btn-full { width: 100%; }
+
+        /* JSON Editor Area */
+        .json-editor-container {
+            position: relative;
+        }
+
+        textarea {
+            width: 100%;
+            height: 300px;
+            padding: 1rem;
+            font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+            font-size: 0.85rem;
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            resize: vertical;
+            line-height: 1.4;
+        }
+
+        /* Template Section */
+        .template-info {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+            border: 1px dashed var(--border);
+        }
+
+        .template-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            border-bottom: 2px solid var(--border);
+            color: var(--text-muted);
+            font-weight: 600;
+            background-color: #f8fafc;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: #f8fafc; }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+        }
+
+        /* Notifications (Toasts) */
+        #notification-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            min-width: 300px;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            background: white;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            animation: slideIn 0.3s ease-out forwards;
+            border-left: 4px solid transparent;
+        }
+
+        .toast-success { border-left-color: var(--success); }
+        .toast-error { border-left-color: var(--danger); }
+
+        .toast-content {
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateX(20px); }
+        }
+
+        /* SVG Icons helpers */
+        .icon { width: 16px; height: 16px; fill: currentColor; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <!-- Left Column: Controls -->
+    <div class="controls-column">
+
+        <!-- Webhook Configuration -->
+        <div class="card">
+            <h3>Configuration</h3>
+            <div class="form-group">
+                <label for="callback-url">Webhook URL</label>
+                <input id="callback-url" type="text" value="http://localhost/callback">
+            </div>
+        </div>
+
+        <!-- Template Management -->
+        <div class="card" id="template-card">
+            <h3>Current Template</h3>
+            <div class="template-info">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="current-template">Active File</label>
+                    <input type="text" value="template.docx" readonly>
+                </div>
+            </div>
+            <div class="template-actions">
+                <a href="http://localhost/template/1771588830-template.docx" class="btn btn-secondary" style="flex:1;">
+                    Download
+                </a>
+                <button id="template-delete-button" class="btn btn-danger" style="flex:1;">
+                    Delete
+                </button>
+            </div>
+        </div>
+
+        <!-- Upload New Template -->
+        <div class="card">
+            <h3>Upload Template</h3>
+            <form id="upload-form">
+                <!-- CSRF Token preserved -->
+                <input type="hidden" name="_token" value="z1EM6x0t9zV8OxRazMuWVxWHo5ruWNEHLOqxZuVC" autocomplete="off">
+
+                <div class="form-group">
+                    <label for="template-file">Select .docx file</label>
+                    <input id="template-file" type="file" name="template_file" accept=".docx">
+                </div>
+                <button type="submit" class="btn btn-secondary btn-full">
+                    Upload New Template
+                </button>
+            </form>
+        </div>
+
+        <!-- Generate Payload -->
+        <div class="card">
+            <h3>Generate Document</h3>
+            <form id="generate-form">
+                <input type="hidden" name="_token" value="z1EM6x0t9zV8OxRazMuWVxWHo5ruWNEHLOqxZuVC" autocomplete="off">
+
+                <div class="form-group">
+                    <label>Webhook Payload (JSON)</label>
+                    <div class="json-editor-container">
+                            <textarea name="json_payload" class="form-control" rows="12" spellcheck="false">{
+  "client_name": "Acme Corporation",
+  "client_address": "1234 Somewhere Rd. Nashville, TN 00000 United States",
+  "proposal_number": "DEAL-2023-889",
+  "current_date": "October 25, 2023",
+  "estimated_days": 8,
+  "grand_total": "$15,000.00",
+  "services": [
+    {
+      "service_name": "UI/UX Design",
+      "service_qty": "20",
+      "service_rate": "$85",
+      "service_total": "$1,700"
+    },
+    {
+      "service_name": "Backend Development",
+      "service_qty": "40",
+      "service_rate": "$95",
+      "service_total": "$3,800"
+    }
+  ]
+}</textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
+                    Send Payload & Generate
+                </button>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- Right Column: Results -->
+    <div class="results-column">
+        <div class="card" style="min-height: 500px;">
+            <h2>Generated Documents</h2>
+            <div class="table-container">
+                <table class="table table-striped">
+                    <thead>
+                    <tr>
+                        <th>Deal ID</th>
+                        <th>Client</th>
+                        <th>Date</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody id="documents-table-body">
+                    <!-- Empty state -->
+                    <tr id="empty-state-row">
+                        <td colspan="4">
+                            <div class="empty-state">
+                                <p>No documents generated yet.</p>
+                                <small>Submit a payload to see results here.</small>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notification Container -->
+<div id="notification-container"></div>
+
+<script>
+    // Cookie Helper (from original code, kept for backend compatibility if needed)
+    function getCookie(name) {
+        let matches = document.cookie.match(new RegExp(
+            "(?:^|; )" + name.replace(/([\.$?*|{}\(\)\[\]\\\/\+^])/g, '\\$1') + "=([^;]*)"
+        ));
+        return matches ? decodeURIComponent(matches[1]) : undefined;
+    }
+
+    // Custom Toast Notification System
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('notification-container');
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+
+        // Icon based on type
+        const iconSvg = type === 'success'
+            ? '<svg class="icon" style="color:var(--success); margin-right:10px" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path></svg>'
+            : '<svg class="icon" style="color:var(--danger); margin-right:10px" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"></path></svg>';
+
+        toast.innerHTML = `${iconSvg}<span class="toast-content">${message}</span>`;
+
+        container.appendChild(toast);
+
+        // Remove after 4 seconds
+        setTimeout(() => {
+            toast.style.animation = 'fadeOut 0.4s ease-out forwards';
+            toast.addEventListener('animationend', () => {
+                toast.remove();
+            });
+        }, 4000);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+        // --- Template Delete Logic ---
+        const deleteBtn = document.getElementById('template-delete-button');
+        const templateCard = document.getElementById('template-card');
+        const uploadFormInput = document.getElementById('template-file');
+
+        deleteBtn.addEventListener('click', function () {
+            // In a real app, you would use fetch here.
+            // Using your original logic structure but with fetch:
+            /*
+            fetch('http://localhost/templates', {
+                method: 'POST',
+                headers: {
+                    'X-XSRF-TOKEN': getCookie('XSRF-TOKEN'),
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ _method: 'DELETE' })
+            })
+            .then(...)
+            */
+
+            // Simulating success for UI demo:
+            templateCard.style.opacity = '0.5';
+            templateCard.style.pointerEvents = 'none';
+
+            showToast("Template deleted successfully.");
+
+            // Optional: Reset file input
+            uploadFormInput.value = '';
+        });
+
+        // --- Upload Logic ---
+        const uploadForm = document.getElementById('upload-form');
+        uploadForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const fileInput = document.getElementById('template-file');
+
+            if(fileInput.files.length === 0) {
+                showToast("Please select a file first.", "error");
+                return;
+            }
+
+            // Simulate upload delay
+            const btn = uploadForm.querySelector('button');
+            const originalText = btn.innerText;
+            btn.innerText = "Uploading...";
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.disabled = false;
+
+                // Restore UI state
+                templateCard.style.opacity = '1';
+                templateCard.style.pointerEvents = 'all';
+                templateCard.querySelector('input[type="text"]').value = fileInput.files[0].name;
+
+                showToast("Template uploaded successfully!");
+                uploadForm.reset();
+            }, 1500);
+        });
+
+        // --- Generate Logic (Mocking the table population) ---
+        const generateForm = document.getElementById('generate-form');
+        const tableBody = document.getElementById('documents-table-body');
+        const emptyState = document.getElementById('empty-state-row');
+
+        generateForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const textarea = generateForm.querySelector('textarea');
+
+            try {
+                // Validate JSON
+                const payload = JSON.parse(textarea.value);
+
+                // Simulate Network Request
+                const btn = generateForm.querySelector('button[type="submit"]');
+                const originalContent = btn.innerHTML;
+                btn.innerHTML = 'Generating...';
+                btn.disabled = true;
+
+                setTimeout(() => {
+                    // Add Row to Table
+                    addTableRow(payload);
+
+                    showToast("Document generated successfully!");
+
+                    // Reset button
+                    btn.innerHTML = originalContent;
+                    btn.disabled = false;
+                }, 1000);
+
+            } catch (err) {
+                showToast("Invalid JSON payload.", "error");
+            }
+        });
+
+        function addTableRow(data) {
+            // Remove empty state if present
+            if(emptyState) emptyState.style.display = 'none';
+
+            const tr = document.createElement('tr');
+
+            // Format date nicely
+            const date = new Date().toLocaleDateString();
+
+            // Use data from JSON or fallbacks
+            const dealId = data.proposal_number || 'N/A';
+            const client = data.client_name || 'Unknown Client';
+
+            tr.innerHTML = `
+                    <td><span style="font-family:monospace; color:var(--primary);">${dealId}</span></td>
+                    <td><strong>${client}</strong></td>
+                    <td>${date}</td>
+                    <td style="text-align: right;">
+                        <a href="#" class="btn btn-secondary" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">
+                            Download
+                        </a>
+                    </td>
+                `;
+
+            // Insert at the top
+            tableBody.insertBefore(tr, tableBody.firstChild);
+        }
+    });
+</script>
+</body>
+</html>

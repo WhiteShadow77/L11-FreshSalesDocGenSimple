@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    <title>Document</title>
+    <style>
+        /* --- Global Reset & Typography --- */
+        * {
+            box-sizing: border-box; /* Ensures padding doesn't affect element width */
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Modern font stack */
+            background-color: #f4f6f9; /* Light grey-blue background */
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center; /* Vertically center the main content */
+        }
+
+        /* --- Layout Containers --- */
+        .container-global {
+            width: 100%;
+            max-width: 1200px; /* Prevent content from getting too wide on big screens */
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap; /* Allows columns to stack on smaller screens */
+            justify-content: center;
+            gap: 24px; /* Space between the left and right columns */
+            width: 100%;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1; /* Allow columns to grow equally */
+            min-width: 320px; /* Minimum width for mobile responsiveness */
+        }
+
+        /* --- Card/Section Styling --- */
+        .section, .template-section {
+            background-color: #ffffff;
+            border: none; /* Removed old black border */
+            border-radius: 12px; /* Softer, modern corners */
+            margin-bottom: 24px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); /* Soft shadow for depth */
+            transition: transform 0.2s ease;
+        }
+
+        .section:hover, .template-section:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08); /* Subtle lift on hover */
+        }
+
+        /* --- Forms & Inputs --- */
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"],
+        input[type="file"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: #fafafa;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="file"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #4a90e2; /* Blue focus ring */
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        textarea {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace; /* Monospace for code */
+            line-height: 1.5;
+            resize: vertical;
+            min-height: 200px;
+        }
+
+        /* --- Buttons --- */
+        button, .button, .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:active, .button:active, .btn:active {
+            transform: translateY(1px); /* Click effect */
+        }
+
+        /* Primary Button (Upload/Send) */
+        #upload-template-file-button,
+        .btn-success,
+        .btn-primary {
+            background-color: #4a90e2;
+            color: white;
+            margin-top: 10px;
+        }
+
+        #upload-template-file-button:hover,
+        .btn-success:hover,
+        .btn-primary:hover {
+            background-color: #357abd;
+        }
+
+        /* Danger Button (Delete) */
+        #template-delete-button {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        #template-delete-button:hover {
+            background-color: #c0392b;
+        }
+
+        /* Secondary Button/Link (Download) */
+        .button {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .button:hover {
+            background-color: #5a6268;
+        }
+
+        .template-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        /* --- Table Styling --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 16px;
+            background-color: #f8f9fa;
+            color: #666;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #eee;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #eee;
+            color: #444;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background-color: #fcfcfc;
+        }
+
+        /* Badge Style */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: 700;
+            background-color: #e3f2fd;
+            color: #1976d2;
+            border-radius: 4px;
+        }
+
+        /* --- Notifications --- */
+        #notification {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .notification-success,
+        .notification-error {
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: auto; /* Fix height issue */
+            min-height: 50px;
+            margin-left: 0;
+            margin-right: 0;
+        }
+
+        .notification-success {
+            background-color: #d4edda;
+            color: #155724;
+            border-left: 5px solid #28a745;
+        }
+
+        .notification-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left: 5px solid #dc3545;
+        }
+
+    </style>
+</head>
+<body>
+<div class="container-global">
+    <div id="notification"></div>
+    <div class="notification-error"  hidden >
+    </div>
+    <div class="container">
+        <div class="input-group">
+            <div class="section">
+                <label for="callback-url">Webhook url:</label>
+                <input id="callback-url" type="text" value="http://localhost/callback">
+            </div>
+            <div class="template-section">
+                <div>
+                    <label for="current-template">Current template: </label>
+                    <input type="text" value="develup_template.docx" readonly>
+                </div>
+                <div class="template-buttons">
+                    <a href="http://localhost/template/1771589690-develup_template.docx" class="button"> Download</a>
+                    <button id="template-delete-button" class="button"> Delete</button>
+                </div>
+            </div>
+            <div class="section">
+                <form action="http://localhost/upload-template" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="_token" value="z1EM6x0t9zV8OxRazMuWVxWHo5ruWNEHLOqxZuVC" autocomplete="off">                    <label for="template-file">Upload template:</label>
+                    <input id="template-file" type="file" name="template_file">
+                    <button type="submit" id="upload-template-file-button">upload</button>
+                </form>
+            </div>
+            <div class="section">
+                <form action="http://localhost/generate" method="POST">
+                    <input type="hidden" name="_token" value="z1EM6x0t9zV8OxRazMuWVxWHo5ruWNEHLOqxZuVC" autocomplete="off">                    <label>Webhook Payload (JSON)</label>
+                    <textarea name="json_payload" class="form-control" rows="12"
+                              style="font-family: monospace; font-size: 14px;">{
+  "client_name": "Acme Corporation",
+  "client_address": "1234 Somewhere Rd. Nashville, TN 00000 United States",
+  "proposal_number": "DEAL-2023-889",
+  "current_date": "October 25, 2023",
+  "estimated_days": 8,
+  "grand_total": "$15,000.00",
+  "services": [
+    {
+      "service_name": "UI/UX Design",
+      "service_qty": "20",
+      "service_rate": "$85",
+      "service_total": "$1,700"
+    },
+    {
+      "service_name": "Backend Development",
+      "service_qty": "40",
+      "service_rate": "$95",
+      "service_total": "$3,800"
+    }
+  ]
+}</textarea>
+                    <button type="submit" class="btn btn-success btn-block">
+                        <i class="fas fa-paper-plane"></i> Send Payload & Generate
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="input-group">
+
+
+            <div class="section">
+                <table class="table table-striped">
+                    <thead>
+                    <tr>
+                        <th>Deal ID</th>
+                        <th>Client</th>
+                        <th>Date</th>
+                        <th>Download</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><span class="badge badge-info">DEAL-2023-889</span></td>
+                        <td>Acme Corporation</td>
+                        <td>Feb 20, 12:14</td>
+                        <td>
+                            <a href="http://localhost/storage/Proposal_DEAL-2023-889.docx" class="btn btn-sm btn-primary">
+                                <i class="fas fa-download"></i> .docx
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+<script>
+    $(document).ready(function () {
+        let getCookie = function getCookie(name) {
+            let matches = document.cookie.match(new RegExp(
+                "(?:^|; )" + name.replace(/([\.$?*|{}\(\)\[\]\\\/\+^])/g, '\\$1') + "=([^;]*)"
+            ));
+            let result = matches ? decodeURIComponent(matches[1]) : undefined;
+            return result;
+        };
+
+        $('#template-delete-button').on('click', function () {
+            $.ajax({
+                headers: {
+                    'X-XSRF-TOKEN': getCookie('XSRF-TOKEN'),
+                    'Accept': 'application/json'
+                },
+                type: "POST",
+                url: 'http://localhost/templates',
+                data: {
+                    _method: 'DELETE'
+                },
+                success: function (response) {
+                    console.log("Work image deleted successfully:", response);
+                    $('.template-section').hide();
+                    $(`#notification`)
+                        .addClass('notification-success')
+                        .text(response.message)
+                        .show()
+                        .fadeOut(4000);
+                },
+                error: function (response) {
+                    console.error("Error deleting work image:", response);
+                    $('#notification')
+                        .addClass('notification-error')
+                        .text('Error occurred. See logs.')
+                        .fadeOut(4000);
+                }
+            });
+        });
+    });
+</script>
+</html>
