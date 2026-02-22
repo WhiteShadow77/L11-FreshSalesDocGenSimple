@@ -35,12 +35,22 @@ class TemplateService
 
             $error = $exception->getMessage();
             $code = $exception->getCode();
-            if(isInstanceOf(ValidationException::class)){
+            if (isInstanceOf(ValidationException::class)) {
                 $code = 400;
             }
             return false;
         }
-
         return true;
+    }
+
+    public function delete(ResponseService $responseService)
+    {
+        $template = DocumentTemplate::first();
+        if ($template) {
+            Storage::disk('template')->delete($template->file_path);
+        }
+        $template->delete();
+
+        return $responseService->successResponse('Template deleted successfully!');
     }
 }

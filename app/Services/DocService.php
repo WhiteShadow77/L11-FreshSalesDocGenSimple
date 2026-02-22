@@ -52,4 +52,12 @@ class DocService
         GenerateDocumentJob::dispatch($template, $data);
         return true;
     }
+
+    public function deleteById(int $id)
+    {
+        $document = GeneratedDocument::where('id', $id)->first();
+        Storage::disk('public')->delete($document->file_path);
+
+        $document->delete();
+    }
 }

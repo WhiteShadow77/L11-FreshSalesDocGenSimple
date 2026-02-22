@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpWord\TemplateProcessor;
 
-class DocController extends Controller
+class ConfigPageController extends Controller
 {
     public function __construct(private DocService $docService){}
     public function index()
@@ -32,10 +32,9 @@ class DocController extends Controller
         throw ValidationException::withMessages([
             'template_file' => [$error],
         ]);
-        //return back()->withException('template_file', 'Something went wrong!');
     }
 
-    public function generate(Request $request)
+    public function generateDocument(Request $request)
     {
         $result = $this->docService->generate($request, $errorMessage, $code);
 
@@ -45,26 +44,9 @@ class DocController extends Controller
         return back()->with('success', "Document processed from JSON successfully!");
     }
 
-    public function deleteTemplate()
+    public function deleteDocument(int $id)
     {
-        $template = DocumentTemplate::first();
-        if ($template) {
-            Storage::disk('template')->delete($template->file_path);
-        }
-        $template->delete();
-
-        return response()->json([
-            'status' => true,
-            'message' => 'Template deleted successfully!'
-        ], 200);
-    }
-
-    public function delete(int $id)
-    {
-        $document = GeneratedDocument::where('id', $id)->first();
-        Storage::disk('public')->delete($document->file_path);
-
-        $document->delete();
+        $this->docService->deleteById($id);
         return back()->with('success', 'Document deleted successfully!');
     }
 
