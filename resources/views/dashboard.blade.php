@@ -37,7 +37,7 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
             width: 100%;
             max-width: 1300px;
         }
@@ -53,8 +53,8 @@
             background-color: #ffffff;
             border: none;
             border-radius: 12px;
-            margin-bottom: 12px;
-            padding: 24px;
+            margin-bottom: 10px;
+            padding: 18px;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
             transition: transform 0.2s ease;
         }
@@ -165,7 +165,7 @@
         .template-buttons {
             margin-top: 20px;
             display: flex;
-            gap: 10px;
+            gap: 8px;
         }
 
         table {
@@ -288,7 +288,7 @@
         }
         .input-with-action {
             display: flex;
-            gap: 10px;
+            gap: 8px;
         }
 
         .input-with-action input {
@@ -328,6 +328,14 @@
                 <div class="input-with-action">
                     <input id="callback-url" type="text" value="{{route('api.documents.generate')}}" readonly>
                     <button id="copy-url-btn" class="btn btn-secondary">Copy</button>
+                </div>
+            </div>
+            <div class="section">
+                <label for="auth-token">Authentication token:</label>
+                <div class="input-with-action">
+                    <input id="auth-token" type="text" placeholder="Generate token..." readonly>
+                    <button id="generate-token-btn" class="btn btn-primary">Generate</button>
+                    <button id="copy-auth-token-btn" class="btn btn-secondary">Copy</button>
                 </div>
             </div>
             @if(isset($downloadedTemplate))
@@ -459,7 +467,7 @@
                     _method: 'DELETE'
                 },
                 success: function (response) {
-                    console.log("Work image deleted successfully:", response);
+                    console.log("", response);
                     $('.template-section').hide();
                     $(`#notification`)
                         .addClass('notification-success')
@@ -496,6 +504,31 @@
             // Logic to handle arrows could go here (e.g., disable 'Previous' if on page 1)
         });
 // Copy to Clipboard Functionality
+        $('#copy-auth-token-btn').on('click', function() {
+            var copyText = document.getElementById("auth-token");
+
+            // Select the text field
+            copyText.select();
+            copyText.setSelectionRange(0, 99999); // For mobile devices
+
+            // Copy the text inside the text field
+            navigator.clipboard.writeText(copyText.value).then(function() {
+                var $btn = $('#copy-auth-token-btn');
+                var originalText = $btn.text();
+
+                // Visual Feedback
+                $btn.text('Copied!');
+                $btn.css('background-color', '#28a745'); // Change to green temporarily
+
+                setTimeout(function() {
+                    $btn.text(originalText);
+                    $btn.css('background-color', ''); // Revert to CSS style
+                }, 2000);
+            }, function(err) {
+                console.error('Async: Could not copy text: ', err);
+            });
+        });
+
         $('#copy-url-btn').on('click', function() {
             var copyText = document.getElementById("callback-url");
 
@@ -518,6 +551,34 @@
                 }, 2000);
             }, function(err) {
                 console.error('Async: Could not copy text: ', err);
+            });
+        });
+
+        $('#generate-token-btn').on('click', function(){
+            $.ajax({
+                headers: {
+                    'X-XSRF-TOKEN': getCookie('XSRF-TOKEN'),
+                    'Accept': 'application/json'
+                },
+                type: "POST",
+                url: '{{route('auth-token-generate')}}',
+                success: function (response) {
+                    console.log("Token generated", response);
+                    $('#auth-token').val(response.data.token);
+                    $(`#notification`)
+                        .addClass('notification-success')
+                        .text(response.message)
+                        .show()
+                        .fadeOut(4000);
+                },
+                error: function (response) {
+                    console.error("Error generate token:", response);
+                    $('#notification')
+                        .removeAttr('hidden')
+                        .addClass('notification-error')
+                        .text('Error occurred. See logs.')
+                        .fadeOut(4000);
+                }
             });
         });
     });

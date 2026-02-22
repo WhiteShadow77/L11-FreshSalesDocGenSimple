@@ -5,62 +5,43 @@ namespace App\Http\Controllers;
 use App\Jobs\GenerateDocumentJob;
 use App\Models\DocumentTemplate;
 use App\Models\GeneratedDocument;
+use App\Services\AuthService;
+use App\Services\DocService;
+use App\Services\ResponseService;
+use App\Services\TemplateService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpWord\TemplateProcessor;
 
 class DocController extends Controller
 {
+    public function __construct(private DocService $docService){}
     public function index()
     {
-        $docs = GeneratedDocument::with('documentTemplate')->latest()->get();
-        $docs = compact('docs');
-        $template = DocumentTemplate::first();
-        if ($template) {
-            $docs['downloadedTemplate'] = $template->name;
-            $docs['downloadedTemplateUrl'] = Storage::disk('template')->url($template->file_path);
-        }
-        return view('dashboard', $docs);
+        return $this->docService->getTemplateSettingPage();
     }
 
-    public function uploadTemplate(Request $request)
+    public function uploadTemplate(Request $request, TemplateService $templateService)
     {
-        $request->validate(['template_file' => 'required|max:2048']);
-        $fileName = time() . '-' . $request->file('template_file')->getClientOriginalName();
+        $result = $templateService->update($request, $error, $code);
 
-        $request->template_file->move(storage_path('app/templates'), $fileName);
-
-        $template = DocumentTemplate::first();
-        if ($template) {
-            Storage::disk('template')->delete($template->file_path);
-            $template->update([
-                'name' => $request->template_file->getClientOriginalName(),
-                'file_path' => $fileName
-            ]);
-        } else {
-            DocumentTemplate::create([
-                'name' => $request->template_file->getClientOriginalName(),
-                'file_path' => $fileName
-            ]);
+        if($result) {
+            return back()->with('success', 'Template uploaded!');
         }
-
-        return back()->with('success', 'Template uploaded!');
+        throw ValidationException::withMessages([
+            'template_file' => [$error],
+        ]);
+        //return back()->withException('template_file', 'Something went wrong!');
     }
 
     public function generate(Request $request)
     {
-        $data = json_decode($request->json_payload, true);
+        $result = $this->docService->generate($request, $errorMessage, $code);
 
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            return back()->with('error', 'Invalid JSON: ' . json_last_error_msg());
+        if(!$result) {
+            return back()->with('error', $errorMessage);
         }
-
-        $template = DocumentTemplate::latest()->first();
-        if (!$template) {
-            return back()->with('error', 'Please upload a template first.');
-        }
-
-        GenerateDocumentJob::dispatch($template, $data);
         return back()->with('success', "Document processed from JSON successfully!");
     }
 
@@ -85,5 +66,15 @@ class DocController extends Controller
 
         $document->delete();
         return back()->with('success', 'Document deleted successfully!');
+    }
+
+    public function generateToken(AuthService $authService, ResponseService $responseService)
+    {
+        return $responseService->successResponseWithKeyValueData([
+            'data' => [
+                'token_type' => 'Bearer',
+                'token' => $authService->generateToken()
+            ],
+        ], 'Token generated successfully!');
     }
 }

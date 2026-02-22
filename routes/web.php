@@ -8,3 +8,5 @@ Route::post('/upload-template', [DocController::class, 'uploadTemplate'])->name(
 Route::post('/generate', [DocController::class, 'generate'])->name('generate.doc');
 Route::get('/documents/delete/{id}', [DocController::class, 'delete'])->name('generated-document.delete');
 Route::delete('/templates', [DocController::class, 'deleteTemplate'])->name('delete.template');
+
+Route::post('/token/generate', [DocController::class, 'generateToken'])->name('auth-token-generate');

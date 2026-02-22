@@ -20,7 +20,7 @@ class ResponseService
 
     public function successResponse(?string $message = null)
     {
-        $this->responseData['Success'] = true;
+        $this->responseData['success'] = true;
         $this->setMessageFieldIfNotNull($message);
 
         return response()->json($this->responseData);
@@ -28,7 +28,7 @@ class ResponseService
 
     public function errorResponse(?string $message = null, ?int $code = null)
     {
-        $this->responseData['Success'] = false;
+        $this->responseData['success'] = false;
         $this->setMessageFieldIfNotNull($message);
 
         return response()->json($this->responseData, $code ?? 200);
@@ -36,7 +36,7 @@ class ResponseService
 
     public function successResponseWithKeyValueData(array $keyValueData, ?string $message = null)
     {
-        $this->responseData['Success'] = true;
+        $this->responseData['success'] = true;
         $this->setMessageFieldIfNotNull($message);
         $result = array_merge($this->responseData, $keyValueData);
 
@@ -45,7 +45,7 @@ class ResponseService
 
     public function errorResponseWithKeyValueData(array $keyValueData, ?string $message = null, ?int $code = null)
     {
-        $this->responseData['Success'] = false;
+        $this->responseData['success'] = false;
         $this->setMessageFieldIfNotNull($message);
         $result = array_merge($this->responseData, $keyValueData);
 
@@ -56,7 +56,7 @@ class ResponseService
     {
         throw new HttpResponseException(
             response()->json([
-                'Success' => false,
+                'success' => false,
                 'message' => $message,
             ], $code)
         );

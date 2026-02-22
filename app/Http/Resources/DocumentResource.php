@@ -17,7 +17,7 @@ class DocumentResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'client_name' => $this->name,
+            'client_name' => $this->client_name,
             'deal_id' => $this->deal_id,
             'download_link' => Storage::disk('public')->url($this->file_path),
             'document_template_id' => $this->document_template_id,
