@@ -18,14 +18,57 @@ class DocService
 
     public function getTemplateSettingPage()
     {
-        $docs = GeneratedDocument::with('documentTemplate')->latest()->get();
-        $docs = compact('docs');
+        $docs = GeneratedDocument::orderBy('created_at', 'desc')->with('documentTemplate')->paginate(9);
         $template = DocumentTemplate::first();
-        if ($template) {
-            $docs['downloadedTemplate'] = $template->name;
-            $docs['downloadedTemplateUrl'] = Storage::disk('template')->url($template->file_path);
-        }
-        return view('dashboard', $docs);
+
+        $downloadedTemplate = $template ? $template->name : null;
+        $downloadedTemplateUrl = $template ? Storage::disk('template')->url($template->file_path) : null;
+
+        $data = $docs->links()->getData();
+
+        $elements = $data['elements'];
+        $paginatorData = $data['paginator'];
+        $currentPage = $paginatorData->currentPage();
+        $lastPage = $paginatorData->lastPage();
+
+        $nextButtonUrl = route('dashboard', [
+        'page' => $currentPage + 1]);
+
+        $prevButtonUrl = route('dashboard', [
+        'page' => $currentPage - 1]);
+
+        // 4. Pass the object and variables to the view
+        return view('dashboard', compact(
+            'docs',
+            'downloadedTemplate',
+            'downloadedTemplateUrl',
+            'elements',
+            'paginatorData',
+            'currentPage',
+            'lastPage',
+            'nextButtonUrl',
+            'prevButtonUrl',
+        ));
+
+//        //->latest()
+//        $docs = GeneratedDocument::with('documentTemplate')->paginate(2);
+//        $docs = compact('docs');
+//        $template = DocumentTemplate::first();
+//        if ($template) {
+//            $docs['downloadedTemplate'] = $template->name;
+//            $docs['downloadedTemplateUrl'] = Storage::disk('template')->url($template->file_path);
+//        }
+//        $data = $docs->links()->getData();
+//
+//        $paginatorData = $data['paginator'];
+//        $currentPage = $paginatorData->currentPage();
+//        $lastPage = $paginatorData->lastPage();
+//        $docs['elements'] = $data['elements'];
+//        $docs['paginatorData'] = $data['paginator'];
+//        $docs['currentPage'] = $currentPage;
+//        $docs['lastPage'] = $lastPage;
+//
+//        return view('dashboard', $docs);
     }
 
     public function generate(Request $request, ?string &$errorMessage = null, ?int &$code = null)

@@ -434,11 +434,32 @@
                 </table>
                 <!-- Pagination Block Added Here -->
                 <div class="pagination">
-                    <a href="#" class="page-link disabled">&laquo;</a>
-                    <a href="#" class="page-link active">1</a>
-                    <a href="#" class="page-link">2</a>
-                    <a href="#" class="page-link">3</a>
-                    <a href="#" class="page-link">&raquo;</a>
+                    @if($currentPage - 1 > 0)
+                        <a href="{{$prevButtonUrl}}" class="page-link">&laquo;</a>
+                    @else
+                        <a href="#" class="page-link disabled">&laquo;</a>
+                    @endif
+                    @foreach($elements as $element)
+                        @if(isset($element[$currentPage -1]))
+
+                        @endif
+                        @if(is_array($element))
+                            @foreach($element as $key => $pageData)
+                                @if($key == $currentPage)
+                                    <a href="{{$pageData}}" class="page-link active">{{$key}}</a>
+                                @else
+                                    <a href="{{$pageData}}" class="page-link">{{$key}}</a>
+                                @endif
+                            @endforeach
+                        @else
+                            <li><span>&hellip;</span></li>
+                        @endif
+                    @endforeach
+                    @if($currentPage < $lastPage)
+                        <a href="{{$nextButtonUrl}}" class="page-link">&raquo;</a>
+                    @else
+                        <a href="#" class="page-link disabled">&raquo;</a>
+                    @endif
                 </div>
             </div>
         </div>
@@ -486,24 +507,6 @@
             });
         });
 
-        // Script to handle pagination visual interaction
-        $('.page-link').on('click', function(e) {
-            e.preventDefault();
-
-            // If clicking a disabled button or the active button, do nothing
-            if($(this).hasClass('disabled') || $(this).hasClass('active')) {
-                return;
-            }
-
-            // Remove active class from all
-            $('.page-link').removeClass('active');
-
-            // Add active class to clicked element
-            $(this).addClass('active');
-
-            // Logic to handle arrows could go here (e.g., disable 'Previous' if on page 1)
-        });
-// Copy to Clipboard Functionality
         $('#copy-auth-token-btn').on('click', function() {
             var copyText = document.getElementById("auth-token");
 
