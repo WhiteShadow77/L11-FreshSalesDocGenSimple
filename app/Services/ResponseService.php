@@ -63,11 +63,11 @@ class ResponseService
     }
 
     public function successResponseWithResourceCollection(
-        string $message, string $resourceClassName, $collectionToResponse
+        string $message, string $resourceClassName, $collectionToResponse, ?array $info
     )
     {
         $resourceInstance = new $resourceClassName($collectionToResponse);
         $resourceCollectionClassName = $resourceClassName . 'Collection';
-        return new $resourceCollectionClassName(true, $message, $resourceInstance);
+        return new $resourceCollectionClassName(true, $message, $resourceInstance, $info);
     }
 }

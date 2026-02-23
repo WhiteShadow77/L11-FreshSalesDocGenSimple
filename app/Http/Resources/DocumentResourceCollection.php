@@ -9,13 +9,16 @@ class DocumentResourceCollection extends ResourceCollection
 {
     private bool $isSuccessfullResponse;
     private string $message;
+    private array $info;
 
-    public function __construct(bool $isSuccessfullResponse, string $message, $resource)
+    public function __construct(bool $isSuccessfullResponse, string $message, $resource, ?array $info = null)
     {
         $this->isSuccessfullResponse = $isSuccessfullResponse;
         $this->message = $message;
+        $this->info = $info;
         parent::__construct($resource);
     }
+
     /**
      * Transform the resource collection into an array.
      *
@@ -23,11 +26,14 @@ class DocumentResourceCollection extends ResourceCollection
      */
     public function toArray(Request $request): array
     {
-        return [
+        $result = [
             'Success' => $this->isSuccessfullResponse,
-            'message' => $this->message,
-            'data' => $this->collection,
-
         ];
+        $result['message'] = $this->message;
+        if(!is_null($this->info)){
+            $result[key($this->info)] = current($this->info);
+        }
+        $result['data'] = $this->collection;
+        return $result;
     }
 }

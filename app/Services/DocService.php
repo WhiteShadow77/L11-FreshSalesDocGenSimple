@@ -13,7 +13,12 @@ class DocService
 {
     public function getAll()
     {
-        return GeneratedDocument::all();
+        $docs = GeneratedDocument::orderBy('created_at', 'desc')->paginate(2);
+        $data = $docs->links()->getData();
+        return [
+            'docs' => $docs,
+            'data' => $data
+        ];
     }
 
     public function getTemplateSettingPage()
