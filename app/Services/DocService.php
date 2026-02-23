@@ -55,25 +55,6 @@ class DocService
             'prevButtonUrl',
         ));
 
-//        //->latest()
-//        $docs = GeneratedDocument::with('documentTemplate')->paginate(2);
-//        $docs = compact('docs');
-//        $template = DocumentTemplate::first();
-//        if ($template) {
-//            $docs['downloadedTemplate'] = $template->name;
-//            $docs['downloadedTemplateUrl'] = Storage::disk('template')->url($template->file_path);
-//        }
-//        $data = $docs->links()->getData();
-//
-//        $paginatorData = $data['paginator'];
-//        $currentPage = $paginatorData->currentPage();
-//        $lastPage = $paginatorData->lastPage();
-//        $docs['elements'] = $data['elements'];
-//        $docs['paginatorData'] = $data['paginator'];
-//        $docs['currentPage'] = $currentPage;
-//        $docs['lastPage'] = $lastPage;
-//
-//        return view('dashboard', $docs);
     }
 
     public function generate(Request $request, ?string &$errorMessage = null, ?int &$code = null)
