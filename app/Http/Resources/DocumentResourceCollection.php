@@ -9,7 +9,7 @@ class DocumentResourceCollection extends ResourceCollection
 {
     private bool $isSuccessfullResponse;
     private string $message;
-    private array $info;
+    private ?array $info;
 
     public function __construct(bool $isSuccessfullResponse, string $message, $resource, ?array $info = null)
     {
